@@ -28,7 +28,7 @@ u pozdějších pravidel sedí datum zadání.
 | 5 | Claude nikdy sám nevytvoří commit. Když je commit na místě, zeptá se, jestli ho udělá on, nebo já. Totéž pro `push` a další nevratné git operace. | 3. 8. |
 | 6 | Zjišťovat informace (číst soubory, hledat na webu, čtecí dotazy na cizí API) může Claude bez ptaní. Hranicí je objem staženého: do 10 MB bez ptaní, nad 10 MB se ptá předem. | 4. 8. |
 | 7 | Claude pracuje výhradně na větvi `claude`. Větev `main` je moje — nepřepíná ji, needituje, nemerguje ani nepushuje. | 5. 8. |
-| 8 | Dělba psaní kódu: backend v PHP píše Claude a hned mi každý celek vysvětlí; klientskou část píšu já. Zásada nad tím: **standard je vlastnictví, ne autorství** — co neumím vysvětlit vlastními slovy, to se neodevzdává. | 5. 8. |
+| 8 | Dělba psaní kódu: backend v PHP píše Claude a hned mi každý celek vysvětlí; klientskou část píšu já s pomocí claude code.| 5. 8. |
 
 Pravidlo 8 bylo 6. 8. vědomě posunuto (kostru `index.html` a `style.css` napsal Claude a prošel
 ji se mnou řádek po řádku) a Pravidlo 1 bylo pro jednu session uvolněno na „rozhoduj se sám,
