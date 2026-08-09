@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Jednorázový import katastrálních dat z ČÚZK do lokální SQLite databáze.
  *
- * Stáhne předpřipravené GML sady (GetSpatialDataSet) pro 4 katastrální území,
- * rozbalí je, vyparsuje parcely a uloží je do db/parcels.sqlite.
+ * Stáhne předpřipravené GML sady (GetSpatialDataSet) pro katastrální území
+ * uvedená v ZONINGS, rozbalí je, vyparsuje parcely a uloží je do db/parcels.sqlite.
  * Spouští se ručně z terminálu: php import.php
  */
 const ZONINGS = [
@@ -14,6 +14,7 @@ const ZONINGS = [
     725838 => 'Popovice u Jičína',
     740225 => 'Robousy',
     776530 => 'Valdice',
+    740217 => 'Moravčice',
 ];
 
 const CUZK_WFS_URL = 'https://services.cuzk.gov.cz/wfs/inspire-cpx-wfs.asp';

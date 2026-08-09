@@ -69,6 +69,22 @@ try {
             echo json_encode($parcel, JSON_UNESCAPED_UNICODE);
             break;
 
+        case '/api/search':
+            $query = trim($_GET['q'] ?? fail(400, 'Chybí parametr q.'));
+
+            if (mb_strlen($query) < SEARCH_MIN_QUERY_LENGTH) {
+                fail(400, 'Parametr q musí mít aspoň ' . SEARCH_MIN_QUERY_LENGTH . ' znaky.');
+            }
+
+            $matches = searchParcels($pdo, $query);
+            $hasMore = count($matches) > SEARCH_RESULT_LIMIT;
+
+            echo json_encode([
+                'results' => array_slice($matches, 0, SEARCH_RESULT_LIMIT),
+                'has_more' => $hasMore,
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
         case '/api/zonings':
             echo json_encode(
                 $pdo->query('SELECT code, name FROM zonings ORDER BY name')->fetchAll(),

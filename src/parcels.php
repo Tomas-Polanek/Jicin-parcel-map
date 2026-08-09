@@ -66,6 +66,59 @@ function parcelsInBbox(PDO $pdo, float $west, float $south, float $east, float $
 }
 
 /**
+ * Nejmíň znaků, které musí dotaz na vyhledávání mít.
+ *
+ * Bez limitu by jeden nebo dva znaky přes LIKE '%…%' sedly na stovky parcel
+ * najednou. Kontroluje se v public/api/index.php, konstanta je tady, protože
+ * patří logicky k SEARCH_RESULT_LIMIT a searchParcels() níž.
+ */
+const SEARCH_MIN_QUERY_LENGTH = 2;
+
+/**
+ * Kolik shod vyhledávání vrátí nejvýš najednou.
+ *
+ * Parcelní číslo samo o sobě není napříč katastrálními územími jedinečné
+ * (ověřeno dřív, viz komentář u nationalCadastralReference v README) — i
+ * krátký dotaz tak může sednout na desítky řádků napříč různými k.ú.
+ */
+const SEARCH_RESULT_LIMIT = 25;
+
+/**
+ * Najde parcely, jejichž parcelní číslo obsahuje $query, řazené podle
+ * katastrálního území a čísla.
+ *
+ * Vrací i název k.ú. — samotné parcelní číslo v seznamu shod nestačí
+ * k rozlišení (viz komentář u SEARCH_RESULT_LIMIT). Natahuje o jeden řádek
+ * víc, než je limit, aby volající (public/api/index.php) poznal, že shod
+ * je víc, a mohl na to upozornit, místo aby seznam tiše useknul.
+ *
+ * Vrací i obalový obdélník (min/max lon/lat) — klient na něj po výběru
+ * ze seznamu přesune mapu (fitBounds), protože vybraná parcela nemusí být
+ * v aktuálně vykresleném výřezu vůbec vidět.
+ *
+ * Znaky '%' a '_' se v $query escapují — bez toho by je LIKE bral jako
+ * zástupné znaky a chování by nesedělo s tím, co uživatel vidí, že napsal.
+ */
+function searchParcels(PDO $pdo, string $query): array
+{
+    $statement = $pdo->prepare("
+        SELECT p.ref, p.parcel_number, z.name AS zoning_name,
+               p.min_lon, p.min_lat, p.max_lon, p.max_lat
+        FROM parcels p
+        JOIN zonings z ON z.code = p.zoning_code
+        WHERE p.parcel_number LIKE :query ESCAPE '\\'
+        ORDER BY z.name, p.parcel_number
+        LIMIT :limit
+    ");
+
+    $statement->bindValue('query', '%' . addcslashes($query, '%_\\') . '%', PDO::PARAM_STR);
+    $statement->bindValue('limit', SEARCH_RESULT_LIMIT + 1, PDO::PARAM_INT);
+    $statement->execute();
+
+    return $statement->fetchAll();
+}
+
+/**
  * Vrátí údaje o jedné parcele pro informační panel, nebo null když neexistuje.
  *
  * Číselníky se připojují LEFT JOINem — druh pozemku i způsob využití mohou

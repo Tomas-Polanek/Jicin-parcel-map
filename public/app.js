@@ -1,5 +1,6 @@
 'use strict';
 
+
 /*
  * Klientská část mapy parcel.
  *
@@ -27,6 +28,9 @@ const INITIAL_ZOOM = 17;
  * který stejně zahodíme.
  */
 const MOVE_DEBOUNCE_MS = 200;
+/**Debounce psaní do vyhledávánín (ms) - kratší než pohyb mapy, psaní je jemnější gesto. */
+const SEARCH_DEBOUNCE_MS= 300;
+
 
 /** Běžná parcela a vybraná parcela. */
 const PARCEL_STYLE = { color: '#3d5a80', weight: 1, fillColor: '#98c1d9', fillOpacity: 0.2 };
@@ -36,6 +40,9 @@ const mapElement = document.getElementById('map');
 const noticeElement = document.getElementById('notice');
 const detailElement = document.getElementById('detail');
 const statusElement = document.getElementById('status');
+const searchInput = document.getElementById('search-input');
+const searchResultsElement = document.getElementById('search-results');
+
 
 /*
  * preferCanvas: true je hlavní výkonové rozhodnutí na klientovi. Leaflet ve
@@ -170,6 +177,68 @@ function drawParcels(collection) {
 }
 
 // ------------------------------------------------------------- detail parcely
+
+let searchTimer = null;
+let pendingSearch = null;
+/** Zobrazí výsledky hledání jako klikatelný seznam, nebo seznam schová. */
+function rendrSearchResults(data) {
+    clear(searchResultsElement);
+
+    if (data.results.length === 0) {
+        searchResultsElement.hidden = true;
+        return;
+    }
+    for (const match of data.results) {
+        const item = element('li', `${match.parcel_number} — ${match.zoning_name}`);
+        searchResultsElement.append(item);
+        item.addEventListener('click', () => {
+            selectParcel(match.ref);
+            map.fitBounds([
+                [match.min_lat, match.min_lon],
+                [match.max_lat, match.max_lon],
+            ], {maxZoom: 19 });
+            selectParcel(match.ref);
+            searchResultsElement.hidden = true; 
+            searchInput.value = match.parcel_number;
+        });
+    }
+    if (data.has_more) {
+        searchResultsElement.append(element('li', 'Další shody - upřesni hledání' , 'more'));
+    }
+    searchResultsElement.hidden = false;
+}
+/** Pošle dotaz na /api/search pro aktuální text v poli. */
+async function runSearch(query) {
+    pendingSearch?.abort();
+    pendingSearch = new AbortController();
+
+    try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: pendingSearch.signal });
+
+    if (!response.ok) {
+        searchResultsElement.hidden = true;
+        return;
+    }
+    
+    rendrSearchResults(await response.json());
+    } catch (error) {
+        if (error.name !=='AbortError'){
+            searchResultsElement.hidden = true;
+        }
+    }
+}
+searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+
+    const query = searchInput.value.trim();
+
+    if (query.length < 2) {
+        searchResultsElement.hidden = true;
+        return;
+    }
+    searchTimer = setTimeout(()=> runSearch(query), SEARCH_DEBOUNCE_MS);
+});
+
 
 /** Zvýrazní parcelu v mapě a načte její údaje do panelu. */
 async function selectParcel(ref) {

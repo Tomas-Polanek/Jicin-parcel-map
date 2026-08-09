@@ -44,15 +44,21 @@ po katastrálních územích, zipovaně, v EPSG:4258.
   tiché chyby, výměnou za submetrový zisk, který nikdo nepozná.
 - **Cena:** submetrová odchylka, na mapě neviditelná.
 
-### Rozsah: 4 katastrální území
-Jičín (659541), Popovice u Jičína (725838), Robousy (740225), Valdice (776530).
-Dohromady ~24,4 km² a 17 256 parcel.
+### Rozsah: 5 katastrálních území
+Jičín (659541), Popovice u Jičína (725838), Robousy (740225), Valdice (776530),
+Moravčice (740217, přidáno 2026-08-09). Dohromady ~25,8 km² a 17 723 parcel.
 
-- **Proč tahle čtveřice:** Jičín je povinný. Popovice a Robousy s ním přímo sousedí a jsou
-  součástí obce Jičín. Valdice jsou **samostatná obec** — schválně, aby se ověřilo, že aplikace
-  zvládne i skutečně nezávislé katastrální území, ne jen části jednoho města.
+- **Proč tahle čtveřice (původní rozsah):** Jičín je povinný. Popovice a Robousy s ním přímo
+  sousedí a jsou součástí obce Jičín. Valdice jsou **samostatná obec** — schválně, aby se
+  ověřilo, že aplikace zvládne i skutečně nezávislé katastrální území, ne jen části jednoho
+  města.
 - **Ověřeno nad geometrií:** obalové obdélníky všech tří sousedů se s Jičínem překrývají
   (vzdálenost 0 m), takže tvoří souvislý celek.
+- **Proč přibyly Moravčice:** cíl #21 z `plan.md` výslovně jmenuje vyhledávání i širší pokrytí
+  jako legitimní iniciativu nad rámec minima. Moravčice byly zvoleny, protože jejich obalový
+  obdélník se překrývá s Jičínem i Popovicemi u Jičína (ověřeno přes `GetZoningByName`) a stažení
+  bylo malé (290 KB, pod stropem z Pravidla 6). Vizuální ověření souvislosti na mapě zůstává na
+  Tomášovi, stejně jako u původních tří.
 - **Cena:** pokrytí celého okresu je v zadání bonus, ne povinnost — vědomě odloženo, viz
   [Hranice](#7-vědomé-hranice).
 
@@ -290,17 +296,14 @@ je to hranice zdroje dat.**
 
 ### Celý okres Jičín
 Zadání to označuje za bonus, ne povinnost; povinné minimum jsou 4 katastrální území a ta jsou
-splněná. Čas šel přednostně do plynulosti, kterou zadání zmiňuje dvakrát. Postup je připravený —
-stačí doplnit kódy do konstanty `ZONINGS`, import je na počtu území nezávislý.
+splněná (dobrovolně rozšířeno na 5, viz [Data](#1-data-a-zdroj) — zbytek okresu ale zůstává mimo).
+Čas šel přednostně do plynulosti, kterou zadání zmiňuje dvakrát. Postup je připravený —
+stačí doplnit další kódy do konstanty `ZONINGS`, import je na počtu území nezávislý.
 
 ### Automatické testy
 Nejsou. Je to první věc, kterou by šlo vytknout, a vím i kde by byly nejcennější: **parser GML**,
 konkrétně pořadí souřadnic a parcely s dírami (`gml:interior`, má je 647 parcel v Jičíně, ~10 %).
 To jsou přesně místa, kde se chyba neprojeví výjimkou, ale tichým nesmyslem na mapě.
-
-### Vyhledávání parcely podle čísla
-Není. ČÚZK na to má uložené dotazy `GetParcel` a `GetNeighbourParcels` — připravená cesta,
-kdyby byl čas.
 
 ---
 

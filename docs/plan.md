@@ -77,14 +77,18 @@ vlastnictví bude v README uvedeno jako vědomé, zdůvodněné rozhodnutí, ne 
   v **EPSG:4258**. Zdůvodnění a přijaté nevýhody viz `roadmap.md` (záznam 2026-08-04 13:20).
 - **Frontend:** vanilla JS (případně TS), Leaflet, dotazy na backend podle bbox výřezu mapy.
 - **Mapový podklad:** OpenStreetMap.
-- **Rozsah (4 katastrální území, potvrzeno; kódy k.ú. ověřeny přes `GetZoningByName`):**
+- **Rozsah (5 katastrálních území; kódy k.ú. ověřeny přes `GetZoningByName`):**
   - **Jičín** — kód **659541** (12,06 km²) — povinné minimum, samotné město.
   - **Popovice u Jičína** — kód **725838** (4,13 km²) — přímo sousedí, součást obce Jičín.
   - **Robousy** — kód **740225** (7,29 km²) — přímo sousedí, součást obce Jičín.
   - **Valdice** — kód **776530** (0,9 km²) — přímo sousedí, samostatná obec (na rozdíl od předchozích dvou jde
     o skutečně nezávislé katastrální území, ne jen část Jičína) — vhodné pro ověření, že aplikace
     zvládá více nezávislých k.ú. najednou.
-  - Souhrnná plocha ~24,4 km² — dost na smysluplný test výkonu, málo na to, aby to bránilo
+  - **Moravčice** — kód **740217** (1,45 km², vypočteno shoelace vzorcem nad hranicí k.ú.
+    v EPSG:5514) — přidáno **2026-08-09** jako iniciativa nad rámec minima (cíl #21, viz
+    `roadmap.md`). Obalový obdélník se překrývá s Jičínem i Popovicemi u Jičína — indicie
+    sousednosti, vizuální ověření na mapě je na Tomášovi.
+  - Souhrnná plocha ~25,8 km² — dost na smysluplný test výkonu, málo na to, aby to bránilo
     dokončení v časovém rozpočtu (cíl #22).
 - **Stahování (rozhodnuto 2026-08-04):** zipované sady (`zipped=true`), ~10,5 MB proti ~318 MB
   nezipovaně. Vyžaduje rozšíření `zip` v `php.ini` (patří do README mezi předpoklady).
@@ -96,6 +100,8 @@ vlastnictví bude v README uvedeno jako vědomé, zdůvodněné rozhodnutí, ne 
   nepíšou se ručně — znění je tak oficiální, ne náš překlad.
 - **Objem dat (naměřeno 2026-08-04):** 17 256 parcel ve 4 k.ú. (Jičín 12 284, Robousy 2 444,
   Popovice 1 475, Valdice 1 053).
+- **Objem dat (naměřeno 2026-08-09, po přidání Moravčic):** 17 723 parcel v 5 k.ú. — přírůstek
+  467 parcel, viz `roadmap.md`.
 - **Jazyková konvence (rozhodnuto 2026-08-04):** identifikátory (proměnné, funkce, tabulky,
   sloupce) **anglicky**, komentáře **česky**, texty v UI **česky**, dokumentace **česky**.
   Hranice vede mezi kódem a souvislým textem, ne napříč projektem. Zdůvodnění viz `roadmap.md`

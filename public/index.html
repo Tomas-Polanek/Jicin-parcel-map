@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mapa parcel — Jičín a okolí</title>
+    <link rel ="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- Nejdřív styly Leafletu, pak naše — co je níž, přebíjí. -->
     <link rel="stylesheet" href="vendor/leaflet.css">
@@ -12,6 +13,7 @@
 <body>
     <!-- Obal existuje kvůli flexboxu: ten rovná vedle sebe přímé potomky,
          takže mapa i panel musí mít společného rodiče. -->
+    <header id="topbar">Mapa parcel - Jičín a okolí</header>
     <div id="layout">
         <div id="map">
             <!-- Hláška při moc velkém výřezu. Je uvnitř mapy schválně —
@@ -21,6 +23,11 @@
 
         <aside id="panel">
             <h1>Mapa parcel</h1>
+            <div id="search">
+                <input type="search" id="search-input" placeholder="Číslo parcely..." autocomplete="off">
+                <p class="hint">Formát: číslo/díl (1185/3), nebo <br> st. číslo (st. 3047)</p>
+                <ul id="search-results" hidden></ul>
+            </div>
 
             <div id="detail">
                 <p class="hint">Klikni na parcelu v mapě.</p>

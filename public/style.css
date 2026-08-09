@@ -14,12 +14,25 @@ body {
 body {
     font-family: system-ui, sans-serif;
     color: #1d1d1d;
+    display: flex;
+    flex-direction: column;
+
 }
 
 #layout {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    height: 100%;
 }
+#topbar {
+    flex: none;
+    padding: 1rem 1.5rem;
+    background: #3d5a80;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
 
 /* flex: 1 znamená „ber všechno místo, které ve flexovém řádku zbyde“ —
    tedy celou šířku okna kromě panelu. Šedé pozadí je vidět, než se
@@ -124,4 +137,42 @@ body {
     border-top: 1px solid #ddd;
     color: #666;
     font-size: 0.8rem;
+}
+#search {
+    margin-bottom: 1rem
+}
+#search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+}
+#search-results {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+#search-results[hidden] {
+    display: none;
+}
+#search-results li {
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+#search-results li:last-child {
+    border-bottom: none;
+}
+#search-results li:hover {
+    background: #eef2f5;
+}
+#search-results .more {
+    color: #666;
+    font-size: 0.8rem;
+    cursor: default;
 }

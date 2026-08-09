@@ -1268,3 +1268,127 @@ Necommitnuto: `README.md`, `docs/plan.md`, `docs/roadmap.md`.
 **Zbývá:** přejmenovat první commit, jehož zpráva pořád zní „Add project plan, decision log, and
 Claude collaboration rules“, ačkoliv ta pravidla už v repozitáři nejsou. Vyžaduje druhý přepis
 historie, proto se dělá až po commitnutí těchhle úprav.
+
+---
+
+## [2026-08-09 16:00] – Tomáš (rozhodnutí, klient) / Claude (backend, revize, zápis)
+
+**Co se dělo:** První session po delší pauze (poslední záznam 6. 8.). Zahrnuje: instalaci PHP,
+nález necommitnutých CRLF změn na `main`, rozhodnutí o výchozím zoomu, novou funkci vyhledávání
+parcel podle čísla a jednu procesní chybu na straně Claude.
+
+**Prostředí:** Tomáš nainstaloval **PHP 8.5.9** přes Homebrew (`brew install php`) — přesně řada,
+na které byl projekt vyvíjený. Ověřeno `php -m` (`pdo_sqlite`, `sqlite3`, `xmlreader`, `zip`,
+`openssl` — všech pět z README zapnutých) a `php -l` na všech `.php` souborech bez chyby.
+
+**Nález:** `git status` na `main` hlásil 16 modifikovaných souborů, ale `git diff --stat -w`
+(ignoruje bílé znaky) byl prázdný — obsahově beze změny, rozdíl byl čistě **LF → CRLF** na konci
+každého řádku, pravděpodobně vedlejší efekt přenosu/synchronizace mezi stroji. Nebyl to zásah
+editoru (mtime souborů seděl na poslední commit). Zapsáno jako otevřené zjištění, neřešeno v rámci
+téhle session — čeká na rozhodnutí (např. `.gitattributes`).
+
+**Rozhodnutí a proč:**
+- **`INITIAL_ZOOM` zůstává 17, `MAX_BBOX_AREA` zůstává 0,001 — beze změny.** Tomáš si zoom sám
+  nastavil na 15 („hezky vidět parcely“). Změřeno (skript v scratchpadu, obchází limit jen pro
+  měření, aplikace se neměnila): na širokém monitoru (2 552 px, stejný jako ověřovací stroj
+  z 6. 8.) by zoom 15 potřeboval `MAX_BBOX_AREA ≈ 0,0039`, což by zvedlo typickou odezvu z 209 ms
+  na ~490 ms — blízko hodnotě 559 ms, kterou záznam z 5. 8. výslovně označil za viditelnou pauzu.
+  Tomáš po předložení čísel rozhodl vrátit zoom na 17: „delší odezva je horší než počáteční pohled,
+  který zmizí po prvním pohybu.“ Plynulost je v zadání zmíněná dvakrát, kosmetika výchozího pohledu
+  nikde.
+- **Nová funkce: vyhledávání parcely podle čísla.** Není odchylka od `plan.md` — cíl #21 tam
+  vyhledávání přímo jmenuje jako legitimní iniciativu nad rámec minima. Rozhodnuto: shoda přes
+  `LIKE '%…%'` (částečná, ne přesná — uživatelsky pohodlnější), min. 2 znaky dotazu, limit 25
+  výsledků s příznakem `has_more` (parcelní číslo samo o sobě není napříč k.ú. jedinečné — ověřeno
+  dřív, 4 kolize — takže víc výsledků je běžné, ne výjimka). Nový endpoint `GET /api/search?q=…`,
+  ne rozšíření `/api/parcel` — drží se existující konvence (jeden endpoint = jeden tvar odpovědi).
+- **Horní lišta s názvem appky a favicon zadané, zatím neimplementované.** Rozhodnuto jen umístění
+  (lišta nad mapou, ne přes celou šířku) — text, styl a favicon (formát, motiv) čekají na doladění,
+  session se stočila k vyhledávání.
+
+**Dělba práce podle Pravidla 8:** Claude napsal `searchParcels()` v `src/parcels.php`
+a routu `/api/search` v `public/api/index.php`, obojí vysvětlil zvlášť, než pokračoval. Klientskou
+část (input pole, seznam výsledků v `index.html`/`style.css`/`app.js`) psal Tomáš podle návodu,
+Claude jen navrhoval a revidoval — třikrát po sobě, protože se v kódu objevily reálné chyby:
+1. `const { response } = require("express");` na začátku `app.js` — Node/CommonJS syntaxe
+   v prohlížeči, shazovala úplně celou appku (mapu, všechno) hned při načtení.
+2. Položky výsledků se vytvářely, ale nikdy nepřidaly do stránky (chybějící `append()`).
+3. Po opravě #2 se `append()` objevil uvnitř `click` listeneru — na prvek, který ještě není
+   v DOMu, takže na něj nešlo kliknout; zůstalo to funkčně stejné jako #2, jen jinak.
+
+Vedlejší menší nálezy při revizi: CSS selektor `#search results li:last-child` (chybějící pomlčka,
+netrefil nic) a pár překlepů v komentářích — opraveno Tomášem.
+
+**Chyba na straně Claude, zapsaná na rovinu:** Claude psal `searchParcels()` a routu `/api/search`
+s naklonovanou větví **`main`**, ne `claude` — v přímém rozporu s Pravidlem 7. Zjištěno až při
+přípravě tohohle záznamu (kontrola `git branch --show-current`). Žádný commit mezitím nevznikl,
+takže `main` zůstala nedotčená ve smyslu historie, ale pracovní adresář byl špatně. Napraveno
+přepnutím na `claude` (`git checkout claude`) — bezpečné, protože obě větve v tu chvíli ukazovaly
+na stejný commit `9a736c2`, takže se nic nemuselo slučovat. Ponaučení zapsáno, ne zamlčeno, stejně
+jako obdobná chyba 6. 8.
+
+**Stav repozitáře:** na větvi `claude`. Necommitnuto: `.gitignore`, `README.md`, `docs/plan.md`,
+`docs/roadmap.md`, `docs/rozhodnuti.md`, `import.php`, `public/api/index.php`, `public/app.js`,
+`public/index.html`, `public/router.php`, `public/style.css`, `public/vendor/*`, `src/Database.php`,
+`src/Parcel.php`, `src/parcels.php` — z toho většina souborů nese jen CRLF rozdíl (viz nález výš),
+ne obsahovou změnu.
+
+**Zbývá:** ověřit vyhledávání naživo v prohlížeči (Tomáš), dokončit horní lištu a favicon, rozhodnout
+CRLF nález, a až pak commit — ten dělá Tomáš (Pravidlo 5).
+
+---
+
+## [2026-08-09 16:54] – Tomáš (rozhodnutí, klient) / Claude (backend, import, dokumentace)
+
+**Co se dělo:** Dokončení klientské části (lišta, favicon, nápověda formátu u vyhledávání,
+`fitBounds` po výběru ze seznamu) a přidání pátého katastrálního území — Moravčice.
+
+**Klient (Tomáš, Claude revidoval):**
+- Horní lišta (`#topbar`) a favicon (`public/favicon.svg`, vlastní kreslený špendlík v barvě
+  `#3d5a80`) hotové. Revize odchytila jeden zapomenutý blok CSS (`#topbar` chyběl úplně) a jeden
+  mrtvý řádek (`height: 100%` na `#layout`, nahrazeno dřív za `flex: 1; min-height: 0`).
+- Nad `/api/search` chyběly klientovi souřadnice, na které by po výběru ze seznamu skočila mapa —
+  `selectParcel()` sám o sobě zvýrazní parcelu, jen když už je vykreslená ve viditelném výřezu, což
+  u vyhledávání typicky nebude platit. Rozhodnuto (dvě reálné varianty): `map.fitBounds()` na
+  obalový obdélník parcely, ne `setView()` na střed s pevným zoomem — u proměnlivé velikosti
+  parcel (malá stavební vs. velké zemědělské) `fitBounds` vždy ukáže celou parcelu, `setView`
+  ne vždy. Backend (Claude) rozšířil `searchParcels()` o `min_lon/min_lat/max_lon/max_lat` —
+  žádná nová data, sloupce už existovaly kvůli `/api/parcels`.
+- Přidána trvalá nápověda formátu pod vyhledávací pole („Formát: číslo/díl (1185/3), nebo
+  st. číslo (st. 3047)") — Tomášovo zadání: ať uživatel nezadává nesmysly. Zvoleno vedle
+  `placeholder` (ten zmizí zrovna při psaní, kdy se nápověda hodí nejvíc), ne místo něj.
+
+**Nové katastrální území: Moravčice (740217).** Tomáš se ptal, jestli by šlo stáhnout — ověřeno
+čtecím dotazem `GetZoningByName` (Pravidlo 6, žádné velké stahování), existuje, obalový obdélník
+se překrývá s Jičínem i Popovicemi u Jičína. Není odchylka od `plan.md` (cíl #21 iniciativu nad
+rámec minima výslovně jmenuje). Tomáš potvrdil („nepřijde mi to jako něco velkýho... to je tvoje
+parketa"), Claude přidal `740217 => 'Moravčice'` do `ZONINGS` v `import.php` a spustil import:
+
+```
+Moravčice: 467 parcel
+Hotovo: db/parcels.sqlite
+```
+
+Stažení jen **290 KB** (ostatní 4 zipy už byly v `data/` z dřívějška, stahoval se jen nový).
+Celkem teď **17 723 parcel v 5 k.ú.**, `db/parcels.sqlite` **9,8 MB** (z 9,1 MB). Plocha Moravčic
+(**1,45 km²**) dopočtena shoelace vzorcem nad hranicí k.ú. v EPSG:5514 (projektovaný souřadnicový
+systém v metrech, žádný přepočet navíc potřeba) — stejná preciznost jako u ostatních čtyř, ne
+odhad z obalového obdélníku.
+
+**Dokumentace opravena na aktuální stav** (`README.md`, `docs/plan.md`, `docs/rozhodnuti.md`,
+`docs/pruvodce-kodem.md` mimo git): počty parcel, počet k.ú., velikost databáze, přidán řádek
+`/api/search` do API tabulky v README. Zásada, kterou jsem dodržel: **měřené hodnoty vázané na
+konkrétní datum se nepřepisují** (např. tabulka doby odezvy pro `MAX_BBOX_AREA` v README/
+`rozhodnuti.md` zůstala beze změny — vznikla na 4 k.ú. a přepočet by byl fabrikace čísla, které
+jsem znovu nezměřil; rozdíl 17 256 → 17 723 navíc conclusion netriviálně nemění). Naopak „aktuální
+fakta" (kolik k.ú./parcel/MB *teď existuje*) jsem opravil přímo. V `plan.md` u řádku „Objem dat
+(naměřeno 2026-08-04)" přibyl nový řádek s dnešním datem, starý zůstal beze změny — stejná zásada
+jako u `roadmap.md` (nové zjištění = nový záznam, staré se nepřepisuje). V `rozhodnuti.md` zmizela
+sekce „Vyhledávání parcely podle čísla" ze 7. kapitoly (Vědomé hranice) — už to není mezera, je to
+hotová funkce, takže tam nepatří.
+
+**Stav repozitáře:** na větvi `claude`. Necommitnuto: totéž co v minulém záznamu plus
+`import.php`, `db/parcels.sqlite`, `data/740217.zip` a dokumentační opravy z tohoto záznamu.
+
+**Zbývá:** živé ověření v Chrome i Firefoxu (Tomáš), rozhodnout CRLF nález z prvního záznamu
+dneška, a až pak commit (Pravidlo 5).

@@ -4,8 +4,9 @@ Webová aplikace zobrazující katastrální parcely na mapě. Data pocházejí 
 ČÚZK (INSPIRE), jsou jednorázově stažená do lokální SQLite databáze a servírovaná vlastním
 PHP backendem.
 
-**Rozsah:** 4 katastrální území — **Jičín** (659541), **Popovice u Jičína** (725838),
-**Robousy** (740225), **Valdice** (776530). Dohromady ~24,4 km² a **17 256 parcel**.
+**Rozsah:** 5 katastrálních území — **Jičín** (659541), **Popovice u Jičína** (725838),
+**Robousy** (740225), **Valdice** (776530), **Moravčice** (740217). Dohromady ~25,8 km²
+a **17 723 parcel**.
 
 ### Kudy číst
 
@@ -14,7 +15,7 @@ PHP backendem.
 | **tento soubor** | spuštění, struktura, API, krátký zápisník | vždycky — na ostatní se dá vykašlat |
 | [`docs/rozhodnuti.md`](docs/rozhodnuti.md) | všechna rozhodnutí tematicky: co, jaké alternativy, proč, co to stálo | když vás zajímá „proč zrovna takhle" |
 | [`docs/plan.md`](docs/plan.md) | cíle rozebrané po bodech ze zadání a jak poznám, že jsou splněné | když chcete vidět, jak jsem zadání četl |
-| [`docs/roadmap.md`](docs/roadmap.md) | chronologický pracovní log, 29 záznamů | jen jako doklad postupu, není to text ke čtení |
+| [`docs/roadmap.md`](docs/roadmap.md) | chronologický pracovní log, 34 záznamů | jen jako doklad postupu, není to text ke čtení |
 
 ---
 
@@ -53,7 +54,7 @@ Ověřeno ručně v **Chrome** i **Firefoxu**.
 php import.php
 ```
 
-Stáhne data z ČÚZK (~9,7 MB), rozbalí je, vyparsuje a znovu postaví `db/parcels.sqlite`.
+Stáhne data z ČÚZK (~9,9 MB), rozbalí je, vyparsuje a znovu postaví `db/parcels.sqlite`.
 Trvá zhruba 5 sekund. Stažené archivy se kešují v `data/` (gitem ignorováno), takže opakovaný
 běh už znovu nestahuje.
 
@@ -68,9 +69,10 @@ src/Database.php        otevření databáze
 src/parcels.php         dotazy nad parcelami (výřez, detail) a limit výřezu
 public/router.php       směrovač pro vestavěný PHP server
 public/api/index.php    API — tabulka rout a ošetření vstupu
-public/index.html       kostra stránky (mapa + info panel)
+public/index.html       kostra stránky (lišta, mapa, vyhledávání, info panel)
 public/style.css        rozvržení
-public/app.js           klient — mapa, načítání podle výřezu, info panel
+public/app.js           klient — mapa, načítání podle výřezu, vyhledávání, info panel
+public/favicon.svg      ikona v záložce prohlížeče
 public/vendor/          Leaflet 1.9.4 (leaflet.js, leaflet.css)
 db/parcels.sqlite       hotová databáze (součást repozitáře)
 ```
@@ -84,6 +86,7 @@ tak nejsou dostupné přes HTTP.
 |---|---|---|
 | `GET /api/parcels` | `bbox=west,south,east,north` | GeoJSON `FeatureCollection` parcel ve výřezu |
 | `GET /api/parcel` | `ref=659541-1185/3` | detail jedné parcely pro info panel |
+| `GET /api/search` | `q=1185` (aspoň 2 znaky) | shody v parcelním čísle (`results`, `has_more`) |
 | `GET /api/zonings` | — | seznam katastrálních území |
 
 Souřadnice v `bbox` jsou v pořadí **lon,lat** — shodně s GeoJSON i s `toBBoxString()`
@@ -135,7 +138,7 @@ výřez v jednotkách milisekund.
 
 **SQLite jako soubor, a hotová databáze je součástí repozitáře.**
 Zadání vyžaduje spustitelnost lokálně — SQLite nepotřebuje žádný server k instalaci. Binárka
-v gitu je jinak antipattern; tady má 9,1 MB, data jsou statická a přínos je konkrétní: aplikace
+v gitu je jinak antipattern; tady má 9,8 MB, data jsou statická a přínos je konkrétní: aplikace
 se spustí jedním příkazem, bez stahování. Importní skript zůstává plnohodnotnou součástí kódu,
 jen ho není nutné spouštět.
 
@@ -210,12 +213,11 @@ z archivu přes wrapper `zip://` a nic se nerozbaluje na disk. Celý import má 
 
 ### Co bych udělal s víc časem
 
-- **Pokrytí celého okresu Jičín**, ne jen 4 katastrálních území. Postup je připravený —
-  stačí doplnit kódy do konstanty `ZONINGS`, import je na počtu území nezávislý.
+- **Pokrytí celého okresu Jičín**, ne jen 5 katastrálních území. Postup je připravený —
+  stačí doplnit kódy do konstanty `ZONINGS`, import je na počtu území nezávislý (takhle
+  přibylo i páté území, Moravčice, viz [zápisník](#zápisník)).
 - **Zjednodušování geometrie podle zoomu**, aby šlo zobrazit i celý rozsah najednou.
   Případně předpočítat několik úrovní detailu při importu.
-- **Vyhledávání parcely podle čísla.** ČÚZK na to má i uložené dotazy `GetParcel`
-  a `GetNeighbourParcels`.
 - **Vektorové dlaždice** místo GeoJSON pro výrazně větší rozsah.
 - **Automatické testy** parseru — zejména na pořadí souřadnic a na parcely s dírami, tedy
   přesně ta místa, kde se chyba neprojeví výjimkou, ale tichým nesmyslem na mapě.
