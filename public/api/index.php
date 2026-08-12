@@ -72,7 +72,11 @@ try {
         case '/api/search':
             $query = trim($_GET['q'] ?? fail(400, 'Chybí parametr q.'));
 
-            if (mb_strlen($query) < SEARCH_MIN_QUERY_LENGTH) {
+            // Délka se počítá ve znacích, ne v bajtech — iconv, ne mbstring:
+            // iconv je v PHP zkompilované napevno, kdežto mbstring se na
+            // Windows musí v php.ini teprve odkomentovat. Na stroji bez něj
+            // tenhle endpoint padal na 500 a vyhledávání tiše nedělalo nic.
+            if (iconv_strlen($query, 'UTF-8') < SEARCH_MIN_QUERY_LENGTH) {
                 fail(400, 'Parametr q musí mít aspoň ' . SEARCH_MIN_QUERY_LENGTH . ' znaky.');
             }
 
