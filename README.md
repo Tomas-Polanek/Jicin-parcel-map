@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.png" alt="Mapa parcel" width="112" />
+</p>
+
 # Mapa parcel — Jičín a okolí
 
 Webová aplikace zobrazující katastrální parcely na mapě. Data pocházejí z otevřených služeb
